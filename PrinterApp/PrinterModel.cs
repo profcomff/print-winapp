@@ -8,7 +8,6 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Net;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Net.WebSockets;
 using System.Reflection;
 using System.Text;
@@ -70,10 +69,8 @@ public class PrinterModel
             SecurityProtocolType.Tls11 | SecurityProtocolType.Tls12;
 
         _httpClient = new HttpClient();
-        _httpClient.DefaultRequestHeaders.Authorization
-            = new AuthenticationHeaderValue(_configFile.AuthorizationToken);
+        _httpClient.DefaultRequestHeaders.Add("Authorization", _configFile.AuthorizationToken);
 
-        Log.Information($"[CONSTRUCTOR] Token set: {_configFile.AuthorizationToken}");
         Log.Information($"[CONSTRUCTOR] API URL: {ApiUrl}");
 
         try
@@ -88,9 +85,7 @@ public class PrinterModel
             var responseBody = response.Result.Content.ReadAsStringAsync();
             responseBody.Wait(1000);
             var responceString = responseBody.Result;
-            
-            Log.Information($"[CONSTRUCTOR] Response body: {responceString}");
-            
+
             var htmlAttributes =
                 JsonConvert.DeserializeObject<Dictionary<string, string>>(responceString) ??
                 throw new InvalidOperationException();
@@ -253,8 +248,9 @@ public class PrinterModel
             saveFilePath =
                 saveFilePath.Replace(Path.DirectorySeparatorChar.ToString(), "/");
             ShowComplement();
+            using var cdnClient = new HttpClient();
             await using var s =
-                await _httpClient.GetStreamAsync(
+                await cdnClient.GetStreamAsync(
                     "https://cdn.profcomff.com/app/printer/iddqd.pdf");
             await using var fs = new FileStream(saveFilePath, FileMode.OpenOrCreate);
             await s.CopyToAsync(fs);
@@ -503,10 +499,8 @@ public class PrinterModel
 
     private async Task RunSocketSessionAsync(ClientWebSocket socket)
     {
-        Log.Information(
-            $"[WEBSOCKET] Authorization header: {_httpClient.DefaultRequestHeaders.Authorization}");
         socket.Options.SetRequestHeader("Authorization",
-            _httpClient.DefaultRequestHeaders.Authorization!.ToString());
+            _configFile.AuthorizationToken);
 
         Log.Information("[WEBSOCKET] Attempting connection...");
 
