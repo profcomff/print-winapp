@@ -56,3 +56,10 @@
 [Продолжение в CONTRIBUTING.md](CONTRIBUTING.md)
 
 ![doom-bigfont-good-luck-newbie](https://user-images.githubusercontent.com/13213573/200591035-6a69a06e-21dd-4145-a492-4c78a36e750b.png)
+
+## Права терминала
+
+Сессии из `AuthorizationToken` нужны два scope в `session_scopes`:
+
+- `print.file.read` — получить метаданные по PIN и скачать PDF.
+- `print.qr_task.get` — подключиться к WebSocket и получить задание QR-печати.

@@ -38,8 +38,7 @@ public class ConfigFile
                     AutoUpdate = config.AutoUpdate;
                     AuthorizationToken = config.AuthorizationToken;
                     WriteConfig(configPath);
-                    Log.Debug("Load from config file\n" +
-                              JsonConvert.SerializeObject(this, Formatting.Indented));
+                    Log.Debug("Loaded printer configuration");
                 }
             }
             catch (Exception e)
